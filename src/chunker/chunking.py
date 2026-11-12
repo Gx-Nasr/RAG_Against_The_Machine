@@ -18,10 +18,10 @@ class ChunkBase(ABC):
 class TextChunker(ChunkBase):
     def chunker(self, file_path):
         chunks_memory = []
-        chunks = []
         chunk_content = []
         with open(file_path, "r") as f:
             content = f.read()
+
         splitter = RecursiveCharacterTextSplitter(
             chunk_size=self.max_chunk_size,
             chunk_overlap=self.chunk_overlap,
@@ -32,30 +32,22 @@ class TextChunker(ChunkBase):
         for document in documents:
             start_index = document.metadata["start_index"]
             end_index = start_index + len(document.page_content)
+            chunk = MinimalSource(
+                        file_path=file_path,
+                        first_character_index=start_index,
+                        last_character_index=end_index
+                        )
+
             chunk_content.append(f"file path: {file_path}\n" + document.page_content)
 
-            chunks.append(
-                MinimalSource(
-                    file_path=file_path,
-                    first_character_index=start_index,
-                    last_character_index=end_index
-                    )
-                )
-            chunks_memory.append(
-                {
-                    "file_path": file_path,
-                    "first_character_index": start_index,
-                    "last_character_index": end_index
-                }
-            )
+            chunks_memory.append(dict(chunk) | {"content": document.page_content})
 
-        return (chunks, chunk_content, chunks_memory)
+        return (chunk_content, chunks_memory)
 
 
 class PythonChunker(ChunkBase):
     def chunker(self, file_path):
         chunks_memory = []
-        chunks = []
         chunk_content = []
         with open(file_path, "r") as f:
             content = f.read()
@@ -70,24 +62,17 @@ class PythonChunker(ChunkBase):
         for document in documents:
             start_index = document.metadata["start_index"]
             end_index = start_index + len(document.page_content)
-            chunk_content.append(f"file path: {file_path}\n" + document.page_content)
-        
-            chunks.append(
-                MinimalSource(
-                    file_path=file_path,
-                    first_character_index=start_index,
-                    last_character_index=end_index
-                    )
-                )
-            chunks_memory.append(
-                {
-                    "file_path": file_path,
-                    "first_character_index": start_index,
-                    "last_character_index": end_index
-                }
-            )
+            chunk = MinimalSource(
+                        file_path=file_path,
+                        first_character_index=start_index,
+                        last_character_index=end_index
+                        )
 
-        return (chunks, chunk_content, chunks_memory)
+            chunk_content.append(f"file path: {file_path}\n" + document.page_content)
+
+            chunks_memory.append(dict(chunk) | {"content": document.page_content})
+
+        return (chunk_content, chunks_memory)
 
 
 class Chunker():
@@ -100,9 +85,6 @@ class Chunker():
 
         self.text_files = self._get_text_files()
         self.python_files = self._get_python_files()
-
-        self.text_chunks = {}
-        self.python_chunks = {}
 
         self.corpus = []
         self.chunks_memory = []
@@ -128,8 +110,8 @@ class Chunker():
             )
 
         for text_file in tqdm(self.text_files, desc="Chunking Text Files"):
-            chunks, chunks_content, chunks_memory = text_chunker.chunker(text_file)
-            self.text_chunks[text_file] = chunks
+            chunks_content, chunks_memory = text_chunker.chunker(text_file)
+
             self.corpus += chunks_content
             self.chunks_memory += chunks_memory
 
@@ -139,8 +121,7 @@ class Chunker():
             )
 
         for python_file in tqdm(self.python_files, desc="Chunking Python Files"):
-            chunks, chunks_content, chunks_memory = python_chunker.chunker(python_file)
+            chunks_content, chunks_memory = python_chunker.chunker(python_file)
     
-            self.python_chunks[python_file] = chunks
             self.corpus += chunks_content
             self.chunks_memory += chunks_memory
