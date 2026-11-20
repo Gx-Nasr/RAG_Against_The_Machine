@@ -20,8 +20,8 @@ class BM25:
         self.doc_lengths: dict = {}
         self.avgdl: float = self._get_avgdl()
 
-        self.vocab: dict = {}
 
+        self.vocab: dict = {}
         self.TF: dict = {}
         self.DF: dict = {}
         self.IDF: dict = {}
@@ -73,9 +73,7 @@ class BM25:
 
     def _term_frequency(self):
 
-        index = 0
-
-        for chunk in self.corpus:
+        for index, chunk in enumerate(self.corpus):
             chunk = re.findall(r"\w+", chunk.lower())
             self.TF[index] = {}
 
@@ -89,8 +87,6 @@ class BM25:
                 else:
                     self.TF[index][word_id] += 1
 
-            index += 1
-
     def _document_frequency(self):
         self.DF = {val: 0 for val in self.vocab.values()}
 
@@ -101,6 +97,7 @@ class BM25:
 
     def _inverse_document_frequency(self):
         chunks_len = len(self.corpus)
+
         for id in self.vocab.values():
             self.IDF[id] = self._IDF_formula(
                 N=chunks_len,
@@ -130,5 +127,33 @@ class BM25:
 
         with open(path / DOCS_LEN_FILE_NAME, "w") as f:
             json.dump(self.doc_lengths, f, indent=1)
+
+
+    def load(self, loading_path):
+        path = Path(loading_path)
+
+        if not path.exists():
+            raise FileNotFoundError("Proccessed files not found")
+
+        with open(path / TF_FILE_NAME, "r") as f:
+            self.TF = json.load(f)
+
+        with open(path / DF_FILE_NAME, "r") as f:
+            self.DF = json.load(f)
+
+        with open(path / IDF_FILE_NAME, "r") as f:
+            self.IDF = json.load(f)
+
+        with open(path / VOCAB_FILE_NAME, "r") as f:
+            self.vocab = json.load(f)
+
+        with open(path / DOCS_LEN_FILE_NAME, "r") as f:
+            self.doc_lengths = json.load(f)
+
+        print(self.TF)
+        print(self.DF)
+        print(self.IDF)
+        print(self.vocab)
+        print(self.doc_lengths)
 
 
