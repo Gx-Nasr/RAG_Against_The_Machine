@@ -1,9 +1,8 @@
+
 class RagError(Exception):
     """Base exception for all RAG project errors."""
     pass
 
-
-# Indexing errors
 
 class VLLMRepositoryNotFoundError(RagError):
     """Raised when the vLLM repository directory is missing."""
@@ -25,7 +24,10 @@ class MemoryFileNotFoundError(RagError):
     pass
 
 
-# Retrieval errors
+class CorruptedIndexError(RagError):
+    """Raised when the retrieval index is corrupted."""
+    pass
+
 
 class ProcessedDataNotFoundError(RagError):
     """Raised when processed data or the retrieval index is missing."""
@@ -47,8 +49,6 @@ class InvalidDatasetFormatError(RagError):
     pass
 
 
-# Generation errors
-
 class SearchResultsNotFoundError(RagError):
     """Raised when the search results file is missing."""
     pass
@@ -61,4 +61,24 @@ class SourceFileNotFoundError(RagError):
 
 class ModelGenerationError(RagError):
     """Raised when the language model fails to generate an answer."""
+    pass
+
+
+class EmptyDatasetError(RagError):
+    """Raised when the dataset contains no questions."""
+    pass
+
+
+class QuestionMismatchError(RagError):
+    """Raised when question IDs do not match the expected dataset."""
+    pass
+
+
+class EmptyQueryError(RagError):
+    """Raised when the search query is empty."""
+    pass
+
+
+class InvalidMethodError(RagError):
+    """Raised when an unsupported retrieval method is specified."""
     pass
