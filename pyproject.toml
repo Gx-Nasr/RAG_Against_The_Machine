@@ -1,20 +1,22 @@
 [project]
-name = "rag-against-the-machine"
+name = "rag-against"
 version = "0.1.0"
-description = "Add your description here"
+description = "RAG Against"
 readme = "README.md"
+authors = [
+    { name = "Gx-Nasr", email = "gaarox00@gmail.com" }
+]
 requires-python = ">=3.10"
 dependencies = [
-    "bm25>=0.3.16",
-    "fastapi>=0.162.2",
+    "fastapi>=0.162.5",
     "fire>=0.7.1",
-    "flake8>=7.4.1",
-    "langchain-text-splitters>=1.1.3",
-    "mypy>=2.4.1",
-    "pathlib>=1.0.1",
-    "pydantic>=2.14.3",
-    "rglob>=1.7",
+    "pydantic>=2.14.4",
+    "sentence-transformers>=6.3.0",
     "tqdm>=4.70.1",
     "transformers>=5.20.2",
+    "uuid>=1.30",
     "uvicorn>=0.54.0",
 ]
+
+[tool.uv]
+package = false
