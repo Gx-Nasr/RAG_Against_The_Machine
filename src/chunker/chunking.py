@@ -1,12 +1,12 @@
-from langchain_text_splitters import (
-    RecursiveCharacterTextSplitter,
-    PythonCodeTextSplitter,
-)
-from pathlib import Path
-from ..models import MinimalSource
 from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
 from tqdm import tqdm
-from typing import List, Dict, Any, Tuple
+from ..models import MinimalSource
+from .lang_chain import (
+    RecursivePythonSplitter,
+    RecursiveTextSplitter,
+)
 
 
 class ChunkBase(ABC):
@@ -26,7 +26,7 @@ class ChunkBase(ABC):
         self,
         file_path: str,
     ) -> Tuple[List[str], List[Dict[str, Any]]]:
-        """Split a file into chunks and return their content and metadata."""
+        """Split a file into chunks and return its content and metadata."""
         pass
 
 
@@ -44,30 +44,25 @@ class TextChunker(ChunkBase):
         with open(file_path, "r") as f:
             content: str = f.read()
 
-        splitter: Any = RecursiveCharacterTextSplitter(
-            chunk_size=self.max_chunk_size,
-            chunk_overlap=self.chunk_overlap,
-            add_start_index=True,
+        splitter: RecursiveTextSplitter = RecursiveTextSplitter(
+            chunk_size=self.max_chunk_size
         )
 
-        documents: Any = splitter.create_documents([content])
+        chunks: List[Dict[str, Any]] = splitter.text_spliter(content)
 
-        for document in documents:
-            start_index: int = document.metadata["start_index"]
-            end_index: int = start_index + len(document.page_content)
-
-            chunk: MinimalSource = MinimalSource(
+        for chunk in chunks:
+            chunk_model: MinimalSource = MinimalSource(
                 file_path=file_path,
-                first_character_index=start_index,
-                last_character_index=end_index,
+                first_character_index=chunk["start_index"],
+                last_character_index=chunk["end_index"],
             )
 
             chunk_content.append(
-                f"file path: {file_path}\n" + document.page_content
+                f"file path: {file_path}\n" + chunk["content"]
             )
 
             chunks_memory.append(
-                chunk.model_dump() | {"content": document.page_content}
+                chunk_model.model_dump() | {"content": chunk["content"]}
             )
 
         return (chunk_content, chunks_memory)
@@ -87,30 +82,25 @@ class PythonChunker(ChunkBase):
         with open(file_path, "r") as f:
             content: str = f.read()
 
-        splitter: Any = PythonCodeTextSplitter(
-            chunk_size=self.max_chunk_size,
-            chunk_overlap=self.chunk_overlap,
-            add_start_index=True,
+        splitter: RecursivePythonSplitter = RecursivePythonSplitter(
+            chunk_size=self.max_chunk_size
         )
 
-        documents: Any = splitter.create_documents([content])
+        chunks: List[Dict[str, Any]] = splitter.code_spliter(content)
 
-        for document in documents:
-            start_index: int = document.metadata["start_index"]
-            end_index: int = start_index + len(document.page_content)
-
-            chunk: MinimalSource = MinimalSource(
+        for chunk in chunks:
+            chunk_model: MinimalSource = MinimalSource(
                 file_path=file_path,
-                first_character_index=start_index,
-                last_character_index=end_index,
+                first_character_index=chunk["start_index"],
+                last_character_index=chunk["end_index"],
             )
 
             chunk_content.append(
-                f"file path: {file_path}\n" + document.page_content
+                f"file path: {file_path}\n" + chunk["content"]
             )
 
             chunks_memory.append(
-                dict(chunk) | {"content": document.page_content}
+                chunk_model.model_dump() | {"content": chunk["content"]}
             )
 
         return (chunk_content, chunks_memory)
