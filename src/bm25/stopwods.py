@@ -1,4 +1,6 @@
-STOPWORDS_EN = {
+from typing import Set
+
+STOPWORDS_EN: Set[str] = {
     "a",
     "an",
     "and",
@@ -34,7 +36,7 @@ STOPWORDS_EN = {
     "with"
 }
 
-STOPWORDS_EN_PLUS = {
+STOPWORDS_EN_PLUS: Set[str] = {
     "a",
     "about",
     "above",
